@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>깨비불 뺏기</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; worker-src blob:; connect-src 'self' blob: https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<meta name="description" content="휴대폰으로 친구를 겨눠 물총을 쏘고 도깨비불을 뺏는 AR 게임">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 42'%3E%3Cpath d='M18 1c3 9 14 14 14 26a15 15 0 0 1-30 0c0-6 4-10 6-15 2 2 3 4 3 6 5-4 7-10 7-17z' fill='%236fe3e1'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap">
+<style>
+:root{--red:#cf3f2a;--deep:#8f2418;--fire:#6fe3e1;--ink:#1f1418;--water:#2f8fe0;--paper:#fff6e6;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--red);color:var(--paper);font:16px/1.55 "Gothic A1",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 18px;font-weight:800;cursor:pointer;background:var(--paper);color:var(--ink);touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,.big{font-family:"Black Han Sans","Gothic A1",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+body{word-break:keep-all;overflow-wrap:anywhere}
+p{margin:0}
+#lobby{min-height:100%}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;gap:8px 28px;padding-top:calc(20px + env(safe-area-inset-top))}
+.hero h1{font-size:clamp(46px,11vw,92px)}
+.hero p{margin:12px 0 24px;font-size:17px;max-width:28em}
+.hero svg{width:100%;max-height:440px;display:block}
+.sheet{background:var(--ink);padding:26px 0 30px}
+.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px 36px}
+label,.lab{display:block;font-weight:800;margin-bottom:8px}
+input{width:100%;height:50px;border:0;border-radius:12px;padding:0 14px;font-size:18px;background:var(--paper);color:var(--ink)}
+.tags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tags button{padding:8px 4px;background:#38262c;color:var(--paper);display:grid;justify-items:center;gap:5px;font-size:14px}
+.tags svg{width:34px;height:42px}
+.tags button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.go{display:grid;gap:10px;margin-top:20px}
+.go button{font-size:18px;min-height:56px}
+.main{background:var(--fire)}
+.alt{background:#38262c;color:var(--paper)}
+.note{font-size:14px;margin-top:12px;opacity:.9}
+.err{background:var(--sun);color:var(--ink);border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:600}
+.how{background:var(--paper);color:var(--ink);padding:34px 0 calc(40px + env(safe-area-inset-bottom))}
+.how h2{font-size:34px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 30px}
+.cols b{display:block;font-size:19px;color:var(--deep)}
+.how h2+.cols+h2{margin-top:34px}
+#stage{position:fixed;inset:0;background:#120c10;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#stage>video,#stage>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fx{pointer-events:none}
+.hud{position:absolute;left:0;right:0;pointer-events:none;padding:0 14px;text-shadow:0 1px 4px #000}
+.hud button{pointer-events:auto;text-shadow:none}
+.top{top:calc(10px + env(safe-area-inset-top));display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px}
+.top .big{font-size:34px}
+.top button{min-height:44px;padding:6px 14px;justify-self:end;background:#1f1418cc;color:var(--paper)}
+#rank{font-size:14px;font-weight:600;line-height:1.5;margin-top:6px}
+.bot{bottom:calc(16px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:12px}
+#guns{display:flex;gap:8px}
+#guns button{min-height:44px;padding:6px 14px;background:#1f1418cc;color:var(--paper);font-size:15px}
+#guns button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.fire{display:flex;align-items:center;gap:18px}
+#fire{width:104px;height:104px;border-radius:50%;background:var(--fire);font-family:"Black Han Sans";font-weight:400;font-size:26px;touch-action:none;border:6px solid var(--paper);padding:0}
+#fire:active{transform:scale(.94)}
+#load{width:76px;padding:0;background:#1f1418cc;color:var(--paper)}
+#ammo{width:76px;text-align:center;font-weight:800;font-size:20px}
+#msg{top:26%;text-align:center;font-size:30px}
+#msg small{display:block;font:600 16px/1.4 "Gothic A1",sans-serif;margin-top:6px}
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 110px 40px var(--water);transition:opacity .5s}
+#hurt.on{opacity:1;transition:none}
+.panel{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;max-height:66%;overflow:auto;background:var(--ink);border-radius:18px;padding:18px;touch-action:pan-y}
+.panel h2{font-size:28px;margin-bottom:8px}
+.panel ol,.panel ul{list-style:none;margin:10px 0;padding:0}
+.panel li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #4a343b;font-weight:600}
+.panel li i{width:14px;height:14px;border-radius:50%;flex:none}
+.panel li span{flex:1;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+select{height:48px;border:0;border-radius:12px;padding:0 10px;background:#38262c;font-size:16px;font-weight:600}
+#show{position:fixed;inset:0;background:#fff;color:#111;display:grid;place-items:center;align-content:center;gap:16px;padding:16px;text-align:center}
+#show canvas{width:min(86vw,72vh)}
+@media(max-width:700px){.hero .wrap,.join,.cols{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:270px}.hero p{margin-bottom:4px}}
+@media(max-height:560px){#msg{top:14%}#fire{width:78px;height:78px;font-size:20px}}
+#art{width:170px;height:150px;margin-bottom:-26px}#art svg{width:100%;height:100%;overflow:visible;transition:transform .12s;transform-origin:50% 100%}#art.kick svg{transform:translateY(16px) scale(.95);transition:none}
+#fire{background:var(--water);color:#fff}
+.panel li button{min-height:40px;padding:4px 12px;font-size:14px;background:var(--paper)}
+#code{text-transform:uppercase;letter-spacing:3px;flex:2 1 130px;width:auto}
+.room{display:flex;gap:14px;align-items:center;margin-bottom:10px}#qr{background:#fff;border-radius:8px;width:104px;height:104px;flex:none;image-rendering:pixelated}.room .big{font-size:32px;letter-spacing:3px;color:var(--sun)}
+.how a{color:var(--deep);font-weight:800}.gun{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}.gun svg{width:84px;height:96px}
+#busy{position:fixed;inset:0;background:var(--red);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px}#busy .big{font-size:32px}#busy i{display:block;width:min(70vw,300px);height:14px;border-radius:9px;background:var(--deep);overflow:hidden}#busy b{display:block;height:100%;width:0;background:var(--fire)}
+@media(max-height:620px){#art{display:none}}
+</style></head><body>
+<main id="lobby">
+ <section class="hero"><div class="wrap">
+  <div><h1>깨비불 뺏기</h1><p>휴대폰으로 친구를 겨눠 물총을 쏘고 도깨비불을 뺏으세요. 끝났을 때 불을 가장 많이 가진 사람이 이깁니다.</p></div>
+  <svg viewBox="0 0 480 400" role="img" aria-label="푸른 도깨비불이 노란 불씨를 들고 장난스럽게 웃는 그림">
+   <circle cx="250" cy="215" r="180" fill="#e8684a"/><path d="M20 400Q240 335 470 400z" fill="#8f2418"/>
+   <path d="M245 28c22 58 104 88 104 194 0 76-46 128-108 128s-108-50-108-122c0-46 26-70 38-104 14 14 20 26 22 44 30-34 52-78 52-140z" fill="#6fe3e1"/>
+   <path d="M243 128c12 40 62 60 62 122 0 50-28 80-64 80s-66-30-66-76c0-30 18-44 26-66 10 8 14 18 16 28 16-22 26-50 26-88z" fill="#fff6e6"/>
+   <path d="M196 224l30 10M288 224l-30 10" stroke="#1f1418" stroke-width="8" stroke-linecap="round"/><circle cx="214" cy="248" r="10" fill="#1f1418"/><circle cx="270" cy="248" r="10" fill="#1f1418"/>
+   <path d="M212 276q30 30 60 0" fill="#1f1418"/><path d="M222 281l7 12 7-7zM262 281l-7 12-7-7z" fill="#fff"/>
+      <path d="M340 262q58-6 74-62" stroke="#6fe3e1" stroke-width="24" fill="none" stroke-linecap="round"/>
+   <path d="M424 92c10 26 40 38 40 72a36 36 0 0 1-72 0c0-24 26-36 32-72z" fill="#ffd23f"/><circle cx="428" cy="164" r="16" fill="#fff6e6"/>
+   <path d="M66 120c6 16 22 22 22 42a21 21 0 0 1-42 0c0-14 16-22 20-42zM96 236c4 10 14 14 14 27a14 14 0 0 1-28 0c0-9 11-14 14-27z" fill="#ffd23f"/>
+  </svg></div></section>
+ <section class="sheet"><div class="wrap"><div class="join">
+  <div><label for="name">내 이름</label><input id="name" maxlength="8" autocomplete="off" placeholder="8자까지"></div>
+  <div><div class="lab">내 깨비</div><div class="tags" id="tags"></div></div></div>
+  <div class="go"><button id="enter" class="main">새 방 만들기</button>
+   <div class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="방 번호" placeholder="방 번호"><button id="joinb" class="alt" style="font-size:16px">이 방에 들어가기</button></div>
+   <button id="sim" class="alt">카메라 없이 혼자 연습</button></div>
+  <div id="err" class="err" role="alert" hidden></div>
+  <p class="note">카메라 영상은 이 휴대폰 안에서만 사람을 찾는 데 쓰고, 보내거나 저장하지 않아요. 다른 휴대폰에는 이름, 불 개수, 옷 색을 나타내는 숫자만 보내요. 얼굴은 알아보지 않아요. 차가 다니지 않는 곳에서, 화면만 보고 뛰지 말고 놀아요.</p>
+ </div></section>
+ <section class="how"><div class="wrap"><h2>노는 방법</h2><div class="cols">
+  <p><b>방에 모여요</b>한 사람이 방을 만들고 링크나 QR을 보여 주면, 친구는 로그인 없이 들어와요. 같은 와이파이를 쓰면 연결이 가장 잘 돼요.</p>
+  <p><b>셋 이상이면 옷을 찍어요</b>둘이 할 때는 바로 시작해요. 셋부터는 대기 화면에서 서로의 옷을 한 번씩 찍어 두면, 윗옷과 아래옷 색으로 누구인지 알아봐요.</p>
+  <p><b>겨누고 쏴요</b>상대의 몸을 가운데에 맞추고 발사를 눌러요. 불을 다 뺏기면 10초 뒤에 돌아와요.</p></div>
+  <h2>물총 세 자루</h2><div class="cols" id="gunhelp"></div>
+  <h2 style="margin-top:34px">옷이 비슷할 때</h2><p>옷 색이 비슷하면 누구인지 헷갈릴 수 있어요. 그럴 때만 <a href="tags.pdf">종이 부적</a>을 뽑아, 고른 깨비와 같은 부적을 가슴과 등에 붙이면 정확해져요. 화로 부적을 벽에 붙이고 겨누면 물이 차요.</p></div></section>
+</main>
+<div id="busy" hidden><div class="big">사람 찾는 눈을 준비해요</div><i><b id="bar"></b></i><p id="busyt"></p></div>
+<div id="stage" hidden>
+ <video id="cam" playsinline muted autoplay></video><canvas id="world"></canvas><canvas id="fx"></canvas><div id="hurt"></div>
+ <div class="hud top"><div><div class="big" id="embers"></div><div id="rank"></div></div><div class="big" id="clock"></div><button id="quit">나가기</button></div>
+ <div class="hud big" id="msg" role="status"></div>
+ <div class="hud bot" id="ctl"><div id="art"></div><div class="fire"><button id="load">물 채우기</button><button id="fire">발사</button><div id="ammo"></div></div><div id="guns"></div></div>
+ <div class="panel" id="wait" hidden><div class="room"><canvas id="qr"></canvas><div>방 번호<div class="big" id="roomno"></div><button id="share" style="min-height:44px;padding:6px 14px">링크 보내기</button></div></div>
+  <p id="net"></p><ul id="who"></ul><p id="seen" class="note"></p>
+  <div class="row" style="margin-top:12px"><select id="mode" aria-label="놀이 방식"><option value="solo">각자 뺏기</option><option value="team">청등 홍등 (편 나누기)</option></select><select id="dur" aria-label="시간"><option value="90">1분 30초</option><option value="150" selected>2분 30초</option><option value="240">4분</option></select></div>
+  <div class="row" style="margin-top:8px"><button id="team" class="alt"></button><button id="start" class="main">시작</button></div></div>
+ <div class="panel" id="end" hidden><h2 id="endt"></h2><ol id="score"></ol><div class="row"><button id="again" class="main">한 판 더</button><button id="home" class="alt">처음으로</button></div></div>
+</div>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/qrcode.js"></script>
+<script src="tags.js"></script><script src="net.js"></script><script src="eye.js"></script><script src="game.js"></script>
+</body></html>
