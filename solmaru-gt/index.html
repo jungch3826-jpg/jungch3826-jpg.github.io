@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>솔마루 GT</title>
+<meta name="claude:search" content="저녁 햇살이 드는 산속 서킷을 달리는 실사풍 3D 레이싱 게임. 차 색, 랩 수, 난이도를 고르고 상대 차 다섯 대와 순위를 겨루거나, 온라인 대전에서 방을 만들어 친구와 최대 여섯 명이 함께 달린다. 키보드, 게임패드, 휴대폰 터치로 조작한다.">
+<meta name="description" content="친구와 최대 여섯 명이 함께 달리는 실사풍 3D 레이싱 게임">
+<meta property="og:title" content="솔마루 GT"><meta property="og:description" content="친구와 최대 여섯 명이 함께 달리는 실사풍 3D 레이싱 게임"><meta property="og:image" content="https://jungch3826-jpg.github.io/solmaru-gt/cover.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="hud.css">
+<style>
+html,body{margin:0;height:100%;background:#0b0d10;color:#fff;overflow:hidden;overscroll-behavior:none;touch-action:none;font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#credit{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));margin:0;z-index:40;text-align:right;font-size:11px;line-height:1.5;color:rgba(255,255,255,.72);text-shadow:0 1px 3px #000}
+#credit[hidden]{display:none}
+#credit a{color:inherit}
+#hud .h-start-btn{background:#e5261f}
+#fail{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0b0d10;padding:24px;z-index:99}
+#fail[hidden]{display:none}
+#fail button{font:inherit;font-weight:700;color:#fff;background:#e5261f;border:0;padding:12px 24px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud"></div>
+<p id="credit" hidden>차 모델: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> © DGG, Eric Chadwick, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (색과 날개 등 수정)<br>하늘과 땅 재질: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0)</p>
+<div id="fail" hidden><p></p><button onclick="location.reload()">새로 고침</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+  try {
+    const [T, a, b, c] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/loaders/RGBELoader.js'), import('three/addons/utils/BufferGeometryUtils.js')]);
+    window.THREE = Object.assign({}, T, { addons: { GLTFLoader: a.GLTFLoader, RGBELoader: b.RGBELoader, mergeGeometries: c.mergeGeometries } });
+    for (const f of ['audio', 'hud', 'track', 'city', 'render', 'car', 'peer', 'net', 'main']) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/' + f + '.js'; s.onload = ok; s.onerror = no; document.body.append(s); });
+    SM.boot();
+  } catch (e) { console.error(e); const f = document.getElementById('fail'); f.hidden = false; f.querySelector('p').textContent = '게임을 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고쳐 주세요.'; }
+</script>
+</body>
+</html>
